@@ -1,0 +1,17 @@
+# PlatformIO build output
+firmware/.pio/
+firmware/.pioenvs/
+firmware/.piolibdeps/
+
+# Secrets: never commit real WiFi password or BTC wallet. Ship only the .example.
+firmware/src/secrets.h
+
+# Python
+host/__pycache__/
+*.pyc
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
