@@ -4,6 +4,8 @@ A retired ESP32-S3 Bitcoin "lottery miner" reborn as a live Claude Code usage da
 
 It sits on your desk. The RPG plays itself off your real Claude usage and your real mining. Every number on screen is a real number.
 
+![ClawdMiner running the CLAUDE USAGE dashboard](docs/clawd-hero.jpg)
+
 ## Features
 
 - **Claude usage dashboard:** live burn-rate gauge (a coral Clawd crab that eats money faster as your $/hr climbs), this-5h-window / this-week / Fable-5 token counts, window spend, and CPU / GPU / RAM / VRAM bars.
@@ -14,8 +16,10 @@ Short-tap the button to flip between the two screens. Long-press fires the RPG u
 
 ## Hardware
 
-- **Board:** the cheap yellow ESP32-S3 "BTC lottery miner" novelty board (ESP32-S3-WROOM-1, 16MB flash, 8MB PSRAM).
+- **Board:** the cheap yellow ESP32-S3 "BTC lottery miner" novelty board (ESP32-S3-WROOM-1, 16MB flash, 8MB PSRAM). Search "ESP32-S3 NerdMiner", "ESP32-S3 1.9 lottery miner yellow", or "T-Display-S3 clone" on AliExpress / Shopee / Taobao. Look for a yellow PCB, a 1.9" color screen, a single USB-C, and two buttons.
 - **Display:** ST7789, 1.9", 170x320, driven in landscape. This board is a T-Display-S3-style clone, so the display is wired to the internal (non-header) GPIOs.
+
+> **Batch caveat (important):** these are no-name clones, and the same model from a different batch can be wired to different pins. So treat the pinout below as MY board's answer, not a guarantee for yours. If your screen comes up black with the backlight on, use the elimination method described here to find your own pins.
 
 The display pinout that actually works on this board:
 
