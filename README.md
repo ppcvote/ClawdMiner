@@ -70,6 +70,8 @@ The board cannot compute your Claude usage itself, so a tiny PC-side service doe
    ```
    It reads usage via ccusage and POSTs a small JSON blob to the board at `:8788` roughly every 15 seconds. Point it at your board's IP (or the mDNS name `clawd.local`) in the script. The board just renders whatever it receives.
 
+> **The push port has no authentication.** Anyone on the same network can send numbers to the display. Run it on a network you trust and do not forward port 8788.
+
 > **On the dollar figures:** the usage amounts shown are API-equivalent value, meaning what the same usage would cost at pay-per-use API pricing. On a flat subscription you do not actually pay those amounts. The gauge is there to give idle compute a face, not to bill you.
 
 ## Architecture

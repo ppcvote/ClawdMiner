@@ -64,6 +64,11 @@ static void mergePush(JsonDocument& doc) {
     pagesMarkDirty();
 }
 
+// Anyone on the LAN can open this port, and there is one accept task: cap how much
+// memory and how much time a single client can take. A real push is under 1 KB.
+static const size_t   MAX_REQUEST_BYTES  = 4096;
+static const uint32_t REQUEST_TIMEOUT_MS = 3000;
+
 // ---- read one HTTP request, return the JSON body (empty on failure) ----------
 static String readBody(WiFiClient& client) {
     String req;
@@ -71,10 +76,10 @@ static String readBody(WiFiClient& client) {
     uint32_t t0 = millis();
     int contentLen = -1;
     int headerEnd  = -1;
-    while (client.connected() && (millis() - t0) < 3000) {
+    while (client.connected() && (millis() - t0) < REQUEST_TIMEOUT_MS) {
         while (client.available()) {
+            if (req.length() >= MAX_REQUEST_BYTES) return String();
             req += (char)client.read();
-            t0 = millis();
         }
         if (headerEnd < 0) {
             headerEnd = req.indexOf("\r\n\r\n");
@@ -103,12 +108,15 @@ void httpPushTask(void* arg) {
             continue;
         }
         String body = readBody(client);
+        bool ok = false;
         if (body.length()) {
             JsonDocument doc;
             DeserializationError err = deserializeJson(doc, body);
-            if (!err) mergePush(doc);
+            ok = !err;
+            if (ok) mergePush(doc);
         }
-        client.print(F("HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok"));
+        client.print(ok ? F("HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok")
+                        : F("HTTP/1.0 400 Bad Request\r\nContent-Length: 0\r\n\r\n"));
         client.flush();
         client.stop();
     }
@@ -140,6 +148,13 @@ bool netStart() {
 
 bool netIsConnected() { return WiFi.status() == WL_CONNECTED; }
 
+// Called every frame while offline. WiFi.reconnect() disconnects first, so calling
+// it that often would abort each attempt before it could finish.
 void netReconnect() {
-    if (WiFi.status() != WL_CONNECTED) WiFi.reconnect();
+    static const uint32_t RETRY_MS = 10000;
+    static uint32_t lastTry = 0;
+    if (WiFi.status() == WL_CONNECTED) return;
+    if (lastTry != 0 && millis() - lastTry < RETRY_MS) return;
+    lastTry = millis();
+    WiFi.reconnect();
 }
